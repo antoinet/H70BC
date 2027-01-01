@@ -127,7 +127,7 @@ class Curtain:
             due, n, sent, sent_at = time.monotonic(), 0, None, 0
             while not halt.is_set():
                 frame, now = frames[n % len(frames)], time.monotonic()
-                if frame != sent or now - sent_at > 1:  # repeat now and then: UDP can lose packets
+                if frame != sent or now - sent_at > 60:  # a repeat makes the curtain dim briefly, so only rarely
                     try:
                         self.picture(frame)
                     except Problem as e:

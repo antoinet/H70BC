@@ -108,7 +108,8 @@ scrolling text or a clock. The animation stops on the last picture when your pro
 - **Detail costs time.** A PNG of a few flat shapes takes 80 to 200 bytes, which is 7 to 13 packets. Photos and noise can exceed
   1200 bytes, or more than 70 packets. Those need several datagrams with short gaps, so the frame rate drops.
 - **Few colours and flat areas** keep files small. So does the highest zlib compression level.
-- **Skip repeated pictures**, but resend a still one about once a second in case a packet was lost.
+- **Do not resend a still picture every second.** The curtain dims briefly each time, even if the picture is the same. **Verified.** The examples repeat one only
+  after a minute, in case a packet was lost.
 
 Number of packets for a PNG of `n` bytes, including the one that shows it: `ceil((n + 3) / 17) + 2`.
 

@@ -92,8 +92,8 @@ There is no reply, so the curtain does not tell you whether it understood a pack
 
 A base64 packet takes 31 bytes including quotes and comma, so 12 packets make a datagram of about 420 bytes.
 
-UDP gives no guarantee. If one packet of an upload is lost, that picture does not appear. Resend still
-pictures now and then, and simply carry on with the next frame in an animation.
+UDP gives no guarantee. If one packet of an upload is lost, that picture does not appear. Resending helps, but the curtain dims briefly with every upload
+of a still picture, so do it rarely: once a second is visible as a flicker. In an animation, simply carry on with the next picture.
 
 ## `razer`: live colours per string
 

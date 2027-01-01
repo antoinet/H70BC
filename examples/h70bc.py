@@ -206,7 +206,7 @@ class Curtain:
         due, sent, sent_at, count = time.monotonic(), None, 0, 0
         while not loops or count < loops * frames:
             packets, now = ready[count % frames], time.monotonic()
-            if packets != sent or now - sent_at > 1:  # repeat now and then: UDP can lose packets
+            if packets != sent or now - sent_at > 60:  # a repeat makes the curtain dim briefly, so only rarely
                 self.send_packets(packets)
                 sent, sent_at = packets, now
             count += 1
