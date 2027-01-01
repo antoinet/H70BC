@@ -38,6 +38,8 @@ and how each of it was found.
 The [`examples`](examples/README.md) folder has ready-to-run Python programs without dependencies: a connection check, a minimal "light one LED"
 script, three animations, and [Curtain Studio](examples/curtain_studio/README.md), a drawing editor for your browser.
 
+A larger project built on these findings: [sn3k](https://github.com/antoinet/sn3k), a snake game on the curtain that passers-by play from their phones.
+
 ```sh
 cd examples
 python check_connection.py                  # find your curtain
