@@ -7,9 +7,10 @@
 | Model | H70BC (retail code H70BCCA1), "Curtain Lights, Netflix edition" | [1], [3] |
 | Manufacturer | Shenzhen Qianyan Technology Ltd. | [2] |
 | Size | 1.5 × 1.5 m (4.9 × 4.9 ft) | [1], [2] |
-| LEDs | 400 RGBIC, teardrop shaped; [chip not identified](#which-leds-are-these) | [3] |
+| LEDs | 400 RGBIC, teardrop shaped; [probably with fixed addresses, chip unknown](#which-leds-are-these) | [3] |
 | Layout | 20 strings of 20 LEDs, about 7.5 cm apart | layout verified, spacing [2] |
 | Adapter input | 100-240 V AC, 50/60 Hz | [1], [2] |
+| Wiring | 3 wires throughout: 5 V, ground, data | wire count verified, labels [4] |
 | Curtain input | 5 V DC, 3 A (15 W) | [1], [2], label in [4] |
 | Protection | IP65; adapter IP44 | [1], [3] |
 | Operating temperature | -10 to 40 °C | [1] |
@@ -26,36 +27,70 @@ is one colour throughout.
 
 ## Which LEDs are these?
 
-A common assumption is **WS2812B**. The available evidence fits LEDs of that kind, but it does not identify the chip.
+Probably **not ordinary WS2812B**, although that is a common assumption. The wiring points to LEDs that understand a WS2812B-type signal but have a
+**fixed address set at the factory**, all connected to the same data line. The exact chip is unknown.
 
-The FCC filing from January 2024 has photos of an opened H70BC control box [4]. They show:
+### What is known
 
-- **Three wires** to the curtain, soldered to pads marked `5V`, `GND` and `RGB`.
-- **One data line and no clock.** This rules out LEDs with a separate clock wire, such as APA102 or WS2801, and plain
-  RGB strings with one wire per colour.
-- **The H70B1 main board.** It is printed `H70B1_MAIN_V1.1`, so the larger curtain's electronics were reused.
+- **Three wires everywhere:** from the control box to the curtain, along the top strand that feeds all strings, and within every hanging
+  string. **Verified** on the tested curtain.
+- **The wires are 5 V, ground and one data line.** The FCC photos of an opened H70BC control box show pads marked `5V`, `GND` and `RGB` [4]. There is no clock line, which
+  rules out LEDs such as APA102 or WS2801.
+- **Every LED can show its own colour. Verified.**
+- **The H70B1 main board is used.** It is printed `H70B1_MAIN_V1.1` [4], so the larger curtain's electronics were reused.
+
+### Why this does not fit ordinary WS2812B
+
+WS2812B LEDs form a chain. Each one takes the first colour it receives and passes the rest on to the next. To continue from the bottom of one
+string to the top of the next, the data would need a fourth wire back up.
+
+```
+Ordinary chain: 4 wires per string       Shared data line: 3 wires per string
+
+data ─┐  ┌───┐  ┌── next string          data ─┬───────┬───────┬──
+     LED │  LED │                              LED 0   LED 20  LED 40
+      │  │   │  │                              LED 1   LED 21  LED 41
+     LED │  LED │                              LED 2   LED 22  LED 42
+      └──┘   └──┘                              ...     ...     ...
+```
+
+(Power and ground are not drawn. The numbering on the right is only an example; the real order is unknown.)
+
+With three wires, all strings receive the same data. Ordinary WS2812B LEDs would then show the same picture on every string, which is not what happens. LEDs with
+fixed addresses solve this: each one counts the colours going by and picks its own.
+
+Such LEDs exist and are used in similar products:
+
+- A [400-LED curtain with three wires per string](https://atomic14.substack.com/p/interesting-addressable-led-curtain) from another maker was taken apart. All its LEDs share one data
+  line, know their position, and can be driven by WLED.
+- [Fairy lights with fixed addresses](https://todbot.com/blog/2021/01/01/ws2812-compatible-fairy-light-leds-that-know-their-address/) keep their address even when cut out of the string.
+
+### How certain is this?
 
 | Statement | Status |
 | --- | --- |
-| 5 V, individually addressable RGB LEDs on a single data line | Strongly supported: the photos, and every LED can show its own colour |
-| The signal is the one WS2812B uses (800 kHz, 24 bits per LED) | Inferred; no measurement found |
-| The chip is a WS2812B | **Not confirmed** |
+| Three wires: 5 V, ground, one data line | Verified (wire count), FCC photos (labels) |
+| One shared data line, LEDs with fixed addresses | Inferred; the simplest explanation for the wiring |
+| WS2812B-type signal (800 kHz, 24 bits per LED) | Inferred from similar products, not measured |
+| Exact chip | Unknown |
 
-The last point matters less than it seems. SK6812 and many other chips understand the same signal and are often used in place of a WS2812B.
-Marketplace listings do name a type for this curtain, usually SK6812, but the same products also turn up under WS2812 and WS2801. They are not evidence.
+One other explanation is possible: electronics in the white blocks where the strings meet the top strand could hand each string its own part of the data. Ordinary
+WS2812B LEDs would then work within a string. No photo of the inside of these blocks was found.
 
-It is also open how 20 hanging strings share one data line. Either the signal runs down each string and back up, or all LEDs sit on the same line and
-each has an address set at the factory, as in some fairy lights. The second kind cannot be cut and rejoined like an ordinary WS2812B strip.
+Marketplace listings often give SK6812 as the type, but the same products also turn up under WS2812 and WS2801. They are not evidence.
 
-### How to find out
+### If you want to repair or rewire it
 
-1. **Count the wires in one hanging string.** Four suggest a return line for the data. Three suggest factory-set addresses.
-2. **Measure the `RGB` line** with a logic analyser. Bits of about 1.25 µs in groups of 24 per LED mean a WS2812B-type signal. This
-   identifies the protocol, not the manufacturer.
-3. **Look at a bead under a microscope.** Only this can tell a WS2812B from a compatible chip, and it destroys the bead.
+- **Do not expect to cut and rejoin it like a WS2812B strip.** With fixed addresses, a replacement LED must have the same address as the one it replaces.
+- **Your own controller**, such as an ESP32 with WLED, might drive the curtain directly if the signal is WS2812B-type. This has not been tried. You would also have to find out the order of the LEDs.
+- **Limit the brightness.** 3 A for 400 LEDs is only about 7.5 mA each, far less than such LEDs can draw at full white.
+- **Unplug the curtain before you open the control box.** Opening it also ends its protection against water.
 
-Unplug the curtain before you open the control box. Opening it also ends its protection against water. If you connect your own controller, limit the
-brightness: 3 A for 400 LEDs is only about 7.5 mA each, far less than such LEDs can draw at full white.
+### How to find out more
+
+1. **Look closely at one LED in a string.** If the data wire runs past it unbroken, the data line is shared. If it is cut at the LED, it is a chain.
+2. **Measure the `RGB` line** with a logic analyser. Bits of about 1.25 µs, 24 per LED, mean a WS2812B-type signal.
+3. **Look at the chip under a microscope.** Only this can identify it, and it destroys the LED.
 
 Results are welcome as an issue, ideally with photos.
 
