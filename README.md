@@ -31,6 +31,19 @@ and how each of it was found.
 5. [How this was found](docs/research-notes.md): method, dead ends and open questions
 6. [Related projects](docs/related-projects.md): other Govee models, and tools to build on
 
+## Examples
+
+![Snowman](docs/images/snowman.gif) ![Fireworks](docs/images/fireworks.gif) ![French pharmacy cross](docs/images/pharmacy.gif)
+
+The [`examples`](examples/README.md) folder has ready-to-run Python programs without dependencies: a connection check, a minimal "light one LED"
+script, three animations, and [Curtain Studio](examples/curtain_studio/README.md), a drawing editor for your browser.
+
+```sh
+cd examples
+python check_connection.py                  # find your curtain
+python light_one_led.py 192.168.1.23        # use the address it prints
+```
+
 ## The short version
 
 Turn on **LAN Control** in the Govee Home app (device settings). Then a picture takes one UDP
